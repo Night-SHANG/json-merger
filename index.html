@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON 合并工具</title>
+  <meta name="description" content="本地JSON配置合并工具 - 粘贴、合并、复制，一步到位">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 背景装饰 -->
+  <div class="bg-decoration">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <div class="app">
+    <!-- 头部 -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <span class="brace brace-left">{</span>
+          <span class="brace-dot"></span>
+          <span class="brace brace-right">}</span>
+        </div>
+        <div class="logo-text">
+          <h1>JSON 合并工具</h1>
+          <p class="subtitle">粘贴 · 合并 · 完成</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-ghost" id="btn-demo" title="加载示例数据">
+          <span>📝</span> 示例
+        </button>
+        <button class="btn-ghost" id="btn-clear-all" title="清空所有内容">
+          <span>🗑️</span> 全部清空
+        </button>
+      </div>
+    </header>
+
+    <!-- 编辑区域 -->
+    <main class="editor-section">
+      <!-- 目标 JSON -->
+      <div class="editor-panel" id="target-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-indicator indicator-blue"></div>
+            <h2>目标 JSON</h2>
+          </div>
+          <div class="panel-actions">
+            <button class="btn-icon" id="target-open" title="打开JSON文件">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 13V3a1 1 0 011-1h4l2 2h4a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="btn-icon" id="target-format" title="格式化 (Alt+Shift+F)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+            <button class="btn-icon" id="target-clear" title="清空">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="editor-wrapper" id="target-drop-zone">
+          <textarea id="target-editor" placeholder="在这里粘贴你的目标 JSON 内容...&#10;&#10;支持拖拽 .json 文件到此区域&#10;&#10;例如：你的配置文件完整内容" spellcheck="false"></textarea>
+          <div class="drop-overlay" id="target-drop-overlay">
+            <div class="drop-content">
+              <span>📄</span>
+              <p>释放文件到这里</p>
+            </div>
+          </div>
+        </div>
+        <div class="panel-footer">
+          <span class="status" id="target-status">等待输入</span>
+          <span class="line-count" id="target-lines">0 行</span>
+        </div>
+      </div>
+
+      <!-- 中间合并指示 -->
+      <div class="merge-indicator">
+        <div class="merge-plus">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <!-- 追加片段 -->
+      <div class="editor-panel" id="source-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-indicator indicator-purple"></div>
+            <h2>追加片段</h2>
+          </div>
+          <div class="panel-actions">
+            <button class="btn-icon" id="source-format" title="格式化">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+            <button class="btn-icon" id="source-clear" title="清空">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="editor-wrapper" id="source-drop-zone">
+          <textarea id="source-editor" placeholder="在这里粘贴要合并的 JSON 片段...&#10;&#10;例如：&#10;{&#10;  &quot;new_setting&quot;: true,&#10;  &quot;extra_config&quot;: { ... }&#10;}" spellcheck="false"></textarea>
+          <div class="drop-overlay" id="source-drop-overlay">
+            <div class="drop-content">
+              <span>📄</span>
+              <p>释放文件到这里</p>
+            </div>
+          </div>
+        </div>
+        <div class="panel-footer">
+          <span class="status" id="source-status">等待输入</span>
+          <span class="line-count" id="source-lines">0 行</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- 合并选项和按钮 -->
+    <section class="merge-bar">
+      <div class="merge-options">
+        <div class="option-group">
+          <span class="option-label">合并策略</span>
+          <div class="segmented-control">
+            <input type="radio" name="merge-strategy" id="strategy-deep" value="deep" checked>
+            <label for="strategy-deep" class="segment" title="递归合并所有嵌套的对象">深度合并</label>
+            <input type="radio" name="merge-strategy" id="strategy-shallow" value="shallow">
+            <label for="strategy-shallow" class="segment" title="只合并第一层的key">浅层覆盖</label>
+            <div class="segment-slider"></div>
+          </div>
+        </div>
+        <div class="option-divider"></div>
+        <div class="option-group">
+          <span class="option-label">数组处理</span>
+          <div class="segmented-control segmented-3">
+            <input type="radio" name="array-strategy" id="array-concat" value="concat" checked>
+            <label for="array-concat" class="segment" title="把新数组元素追加到末尾">拼接</label>
+            <input type="radio" name="array-strategy" id="array-replace" value="replace">
+            <label for="array-replace" class="segment" title="直接用新数组替换旧数组">替换</label>
+            <input type="radio" name="array-strategy" id="array-unique" value="unique">
+            <label for="array-unique" class="segment" title="拼接后去除重复元素">去重</label>
+            <div class="segment-slider"></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-merge" id="merge-btn">
+        <span class="btn-merge-pulse"></span>
+        <svg class="btn-merge-icon" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 3v14M13 3v14M3 10h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>合并</span>
+      </button>
+    </section>
+
+    <!-- 结果区域 -->
+    <section class="result-section" id="result-section">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-indicator indicator-green"></div>
+          <h2>合并结果</h2>
+          <span class="result-badge" id="result-badge" style="display:none"></span>
+        </div>
+        <div class="panel-actions">
+          <button class="btn-icon" id="result-copy" title="复制到剪贴板">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v6A1.5 1.5 0 003.5 11H5" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span class="btn-label">复制</span>
+          </button>
+          <button class="btn-icon" id="result-download" title="导出为JSON文件">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M4 7l4 4 4-4M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="btn-label">导出</span>
+          </button>
+          <button class="btn-icon" id="result-toggle" title="压缩/展开">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="btn-label">压缩</span>
+          </button>
+        </div>
+      </div>
+      <div class="editor-wrapper result-wrapper">
+        <div class="result-placeholder" id="result-placeholder">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M24 4L4 14v20l20 10 20-10V14L24 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" opacity="0.3"/><path d="M4 14l20 10M24 24v20M24 24l20-10" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.2"/></svg>
+          <p>在上方输入 JSON 并点击「合并」查看结果</p>
+        </div>
+        <textarea id="result-editor" readonly spellcheck="false" style="display:none"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- 通知容器 -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- 隐藏的文件输入 -->
+  <input type="file" id="file-input" accept=".json,.jsonc,.txt,.conf,.cfg" style="display:none">
+
+  <script src="app.js"></script>
+</body>
+</html>
